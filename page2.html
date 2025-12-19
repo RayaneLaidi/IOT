@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="stylePage2.css">
+</head>
+<body>
+    <!-- Effet de pluie en arrière-plan -->
+    <div class="rain-effect" id="rainEffect">
+        <!-- Les gouttes de pluie seront générées par JavaScript -->
+    </div>
+
+    <div class="app-container">
+        <!-- CARRÉ 1: Image météo (SANS CONTAINER) -->
+        <div class="square-1">
+            <img src="./images/Group 3435.png" alt="weather icon" id="weatherIcon">
+        </div>
+        
+        <!-- CARRÉ 2: Informations (AVEC CONTAINER) -->
+        <div class="square-2">
+            <div class="location" id="ville">Localisation...</div>
+            <div class="info-grid">
+                <div class="temp-box">
+                    <h1>{{temp}}°</h1>
+                </div>
+                <div class="precip-box">
+                    <div class="title">Precipitations</div>
+                    <div class="range">Max: 24° Min: 18°</div>
+                </div>
+                <div class="humidity-box">
+                    <h3>Humidité</h3>
+                    <div class="value">{{hum}}%</div>
+                </div>
+                <div class="co2-box">
+                    <h3>CO₂</h3>
+                    <div class="value">{{co2}}ppm</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CARRÉ 3: Tableau météo (AVEC CONTAINER) -->
+        <div class="square-3">
+            <div class="forecast-title">Today's Forecast</div>
+            <div class="forecast-grid" id="forecastGrid">
+                <!-- Les prévisions seront générées par JavaScript -->
+            </div>
+        </div>
+        
+        <!-- CARRÉ 4: Image maison (SANS CONTAINER) -->
+        <!--
+        <div class="square-4">
+            <img src="./images/House.png" alt="house icon">
+        </div>
+        -->
+    </div>
+
+    <script>
+        // Éléments DOM
+        const villeElement = document.getElementById("ville");
+        const forecastGrid = document.getElementById("forecastGrid");
+        const rainEffect = document.getElementById("rainEffect");
+        const weatherIcon = document.getElementById("weatherIcon");
+
+        // Données de prévision
+        const forecastData = [
+            { time: "15:00", temp: 19, condition: "cloudy" },
+            { time: "16:00", temp: 18, condition: "rain" },
+            { time: "17:00", temp: 18, condition: "rain" },
+            { time: "18:00", temp: 18, condition: "rain" },
+            { time: "19:00", temp: 17, condition: "rain" },
+            { time: "20:00", temp: 17, condition: "cloudy" },
+            { time: "21:00", temp: 16, condition: "clear" }
+        ];
+
+        // Icônes météo
+        const weatherIcons = {
+            sunny: "./images/Group 3435.png",
+            clear: "./images/Group 3435.png",
+            cloudy: "./images/Group 3435.png",
+            rain: "./images/rain.png",
+            storm: "./images/rain.png"
+        };
+
+        // Génération de l'effet de pluie
+        function createRainEffect() {
+            const numberOfDrops = 25;
+            
+            for (let i = 0; i < numberOfDrops; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'rain-drop';
+                
+                // Position aléatoire
+                const left = Math.random() * 100;
+                
+                // Vitesse et délai aléatoires
+                const duration = 1 + Math.random() * 1.5;
+                const delay = Math.random() * 2;
+                
+                drop.style.left = `${left}%`;
+                drop.style.animationDuration = `${duration}s`;
+                drop.style.animationDelay = `${delay}s`;
+                
+                rainEffect.appendChild(drop);
+            }
+        }
+
+        // Activer/désactiver la pluie
+        function toggleRain(isRaining) {
+            if (rainEffect) {
+                rainEffect.style.opacity = isRaining ? '0.8' : '0';
+            }
+        }
+
+        // Générer les prévisions
+        function generateForecast() {
+            forecastGrid.innerHTML = '';
+            
+            forecastData.forEach(item => {
+                const forecastItem = document.createElement('div');
+                forecastItem.className = 'forecast-item';
+                
+                const iconSrc = weatherIcons[item.condition] || weatherIcons.sunny;
+                
+                forecastItem.innerHTML = `
+                    <div class="forecast-time">${item.time}</div>
+                    <img src="${iconSrc}" alt="${item.condition}">
+                    <div class="forecast-temp">${item.temp}°C</div>
+                `;
+                
+                forecastGrid.appendChild(forecastItem);
+            });
+            
+            // Vérifier s'il pleut dans les prévisions pour activer l'effet
+            const isRaining = forecastData.some(item => item.condition === 'rain' || item.condition === 'storm');
+            toggleRain(isRaining);
+            
+            // Changer l'icône principale si il pleut
+            if (isRaining) {
+                weatherIcon.src = "./images/rain.png";
+            }
+        }
+
+        // Récupérer la localisation
+        function recupererLocalisation() {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                        .then(res => res.json())
+                        .then(data => {
+                            const city = data.address.city 
+                                || data.address.town 
+                                || data.address.village 
+                                || data.address.suburb
+                                || "Ville inconnue";
+                            villeElement.textContent = city;
+                        })
+                        .catch(() => {
+                            villeElement.textContent = "Erreur de localisation";
+                        });
+                },
+                () => {
+                    villeElement.textContent = "Localisation refusée";
+                }
+            );
+        }
+
+        // Initialisation
+        function init() {
+            recupererLocalisation();
+            createRainEffect();
+            generateForecast();
+        }
+
+        // Démarrer l'application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

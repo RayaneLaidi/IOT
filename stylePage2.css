@@ -1,0 +1,379 @@
+/* Reset et base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+:root {
+    --gradient-bg: linear-gradient(to bottom, #3E2D8F, #9D52AC);
+    --container-bg: rgba(62, 45, 143, 0.4);
+    --container-border: rgba(255, 255, 255, 0.15);
+}
+
+body {
+    background: var(--gradient-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    padding: 10px;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ===== EFFET DE PLUIE ===== */
+.rain-effect {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+.rain-drop {
+    position: absolute;
+    top: -50px;
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.7));
+    border-radius: 0 0 2px 2px;
+    animation: rain-fall linear infinite;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes rain-fall {
+    0% {
+        transform: translateY(-50px) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(calc(100vh + 50px)) translateX(10px);
+        opacity: 0;
+    }
+}
+
+/* CONTAINER PRINCIPAL */
+.app-container {
+    width: 100%;
+    max-width: 1400px;
+    height: 95vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 15px;
+    position: relative;
+    z-index: 2;
+}
+
+/* ===== CARRÉ 1: Image météo (SANS CONTAINER) ===== */
+.square-1 {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 200px;
+}
+
+.square-1 img {
+    width: 300px;
+    height: 300px;
+    filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
+    animation: floatAnimation 3s ease-in-out infinite;
+}
+
+/* Définition de l'animation */
+@keyframes floatAnimation {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+/* VERSION MOBILE - animation plus légère */
+@media (max-width: 768px) {
+    .square-1 img {
+        width: 160px;
+        height: 160px;
+        animation: floatAnimationMobile 2.5s ease-in-out infinite;
+    }
+    
+    @keyframes floatAnimationMobile {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+}
+
+/* ===== CARRÉ 2: Informations (AVEC CONTAINER) ===== */
+.square-2 {
+    grid-column: 2;
+    grid-row: 1;
+    background: var(--container-bg);
+    border-radius: 20px;
+    border: 2px solid var(--container-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 20px;
+    overflow: hidden;
+    height: 80vh;
+    margin-top: 60px;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.location {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    margin-bottom: 10px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 15px;
+    width: 100%;
+}
+
+.temp-box {
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.temp-box h1 {
+    font-size: 48px;
+    font-weight: 300;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.precip-box {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.precip-box .title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.precip-box .range {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.humidity-box, .co2-box {
+    background: rgba(62, 45, 143, 0.6);
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.humidity-box h3, .co2-box h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.humidity-box .value, .co2-box .value {
+    font-size: 28px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== CARRÉ 3: Tableau météo (AVEC CONTAINER) ===== */
+.square-3 {
+    grid-column: 1;
+    grid-row: 2;
+    background: var(--container-bg);
+    border-radius: 20px;
+    border: 2px solid var(--container-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    margin-top: -250px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.forecast-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.forecast-grid {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+}
+
+.forecast-item {
+    text-align: center;
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.forecast-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-5px);
+}
+
+.forecast-time {
+    font-size: 16px;
+    margin-bottom: 10px;
+    opacity: 0.9;
+}
+
+.forecast-item img {
+    width: 40px;
+    height: 40px;
+    margin: 10px 0;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.forecast-temp {
+    font-size: 22px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== CARRÉ 4: Image maison (SANS CONTAINER) ===== */
+.square-4 {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.square-4 img {
+    width: 240px;
+    height: 160px;
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
+}
+
+/* VERSION MOBILE */
+@media (max-width: 768px) {
+    body {
+        padding: 5px;
+    }
+    
+    .app-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        height: auto;
+        gap: 12px;
+    }
+    
+    .square-2, .square-3 {
+        min-height: 200px;
+        margin-top: 0;
+        margin-bottom: 0;
+        height: auto;
+    }
+    
+    .square-1 { 
+        grid-column: 1;
+        grid-row: 1;
+        margin-bottom: 0;
+    }
+    .square-2 { 
+        grid-column: 1;
+        grid-row: 2;
+    }
+    .square-3 { 
+        grid-column: 1;
+        grid-row: 3;
+        margin-top: 0;
+    }
+    .square-4 { 
+        grid-column: 1;
+        grid-row: 4;
+    }
+    
+    .square-1 img {
+        width: 160px;
+        height: 160px;
+    }
+    
+    .location {
+        font-size: 20px;
+    }
+    
+    .temp-box h1 {
+        font-size: 36px;
+    }
+    
+    .square-4 img {
+        width: 200px;
+        height: 140px;
+    }
+    
+    .forecast-grid {
+        flex-wrap: wrap;
+    }
+    
+    .forecast-item {
+        flex: 0 0 calc(50% - 10px);
+        margin-bottom: 10px;
+    }
+    
+    /* Effet de pluie mobile */
+    .rain-drop {
+        width: 1.5px;
+        height: 20px;
+    }
+}
+
+/* Animation de transition pour la pluie */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
